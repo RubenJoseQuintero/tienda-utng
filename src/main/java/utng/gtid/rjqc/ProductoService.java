@@ -8,7 +8,9 @@ public class ProductoService {
 
     public void registrarProducto(String nombre, double precio) {
         try {
-            Producto p = new Producto(0, nombre, precio);
+            Producto p = new Producto();
+            p.setNombre(nombre);
+            p.setPrecio(precio);
             productoDAO.insertar(p);
             System.out.println("Producto registrado con éxito: " + nombre);
         } catch (SQLException e) {

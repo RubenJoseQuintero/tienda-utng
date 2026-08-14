@@ -28,7 +28,11 @@ public class ProductoDAOImpl implements ProductoDAO {
         Statement st = con.createStatement();
         ResultSet rs = st.executeQuery(sql);
         while (rs.next()) {
-            lista.add(new Producto(rs.getInt("id_producto"), rs.getString("nombre"), rs.getDouble("precio")));
+            Producto p = new Producto();
+            p.setId(rs.getInt("id_producto"));
+            p.setNombre(rs.getString("nombre"));
+            p.setPrecio(rs.getDouble("precio"));
+            lista.add(p);
         }
         return lista;
     }
@@ -39,7 +43,7 @@ public class ProductoDAOImpl implements ProductoDAO {
         PreparedStatement ps = con.prepareStatement(sql);
         ps.setString(1, producto.getNombre());
         ps.setDouble(2, producto.getPrecio());
-        ps.setInt(3, producto.getIdProducto());
+        ps.setInt(3, producto.getId());
         ps.executeUpdate();
     }
 
