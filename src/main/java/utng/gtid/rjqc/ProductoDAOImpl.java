@@ -13,45 +13,49 @@ public class ProductoDAOImpl implements ProductoDAO {
     }
 
     @Override
-    public void insertar(Producto producto) throws SQLException {
-        String sql = "INSERT INTO productos (nombre, precio) VALUES (?, ?)";
-        PreparedStatement ps = con.prepareStatement(sql);
-        ps.setString(1, producto.getNombre());
-        ps.setDouble(2, producto.getPrecio());
-        ps.executeUpdate();
-    }
-
-    @Override
-    public List<Producto> listar() throws SQLException {
-        List<Producto> lista = new ArrayList<>();
-        String sql = "SELECT id_producto, nombre, precio FROM productos";
-        Statement st = con.createStatement();
-        ResultSet rs = st.executeQuery(sql);
-        while (rs.next()) {
-            Producto p = new Producto();
-            p.setId(rs.getInt("id_producto"));
-            p.setNombre(rs.getString("nombre"));
-            p.setPrecio(rs.getDouble("precio"));
-            lista.add(p);
+    public int insert(Producto producto) {
+        String sql = "INSERT INTO productos (codigo, nombre, precio, stock) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, producto.getCodigo());
+            ps.setString(2, producto.getNombre());
+            ps.setDouble(3, producto.getPrecio());
+            ps.setInt(4, producto.getStock());
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al insertar producto", e);
         }
-        return lista;
     }
 
     @Override
-    public void actualizar(Producto producto) throws SQLException {
-        String sql = "UPDATE productos SET nombre = ?, precio = ? WHERE id_producto = ?";
-        PreparedStatement ps = con.prepareStatement(sql);
-        ps.setString(1, producto.getNombre());
-        ps.setDouble(2, producto.getPrecio());
-        ps.setInt(3, producto.getId());
-        ps.executeUpdate();
+    public Producto findByCodigo(String codigo) {
+        String sql = "SELECT codigo, nombre, precio, stock FROM productos WHERE codigo = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, codigo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Producto p = new Producto();
+                    p.setCodigo(rs.getString("codigo"));
+                    p.setNombre(rs.getString("nombre"));
+                    p.setPrecio(rs.getDouble("precio"));
+                    p.setStock(rs.getInt("stock"));
+                    return p;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al buscar producto por código", e);
+        }
+        return null;
     }
 
     @Override
-    public void eliminar(int id) throws SQLException {
-        String sql = "DELETE FROM productos WHERE id_producto = ?";
-        PreparedStatement ps = con.prepareStatement(sql);
-        ps.setInt(1, id);
-        ps.executeUpdate();
+    public void updateStock(String codigo, int cantidadCambio) {
+        String sql = "UPDATE productos SET stock = stock + ? WHERE codigo = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, cantidadCambio);
+            ps.setString(2, codigo);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al actualizar el stock", e);
+        }
     }
 }

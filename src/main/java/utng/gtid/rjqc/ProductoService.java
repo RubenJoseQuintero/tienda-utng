@@ -1,29 +1,49 @@
 package utng.gtid.rjqc;
 
-import java.sql.SQLException;
-import java.util.List;
-
 public class ProductoService {
-    private ProductoDAO productoDAO = new ProductoDAOImpl();
+    private final ProductoDAO dao;
 
-    public void registrarProducto(String nombre, double precio) {
-        try {
-            Producto p = new Producto();
-            p.setNombre(nombre);
-            p.setPrecio(precio);
-            productoDAO.insertar(p);
-            System.out.println("Producto registrado con éxito: " + nombre);
-        } catch (SQLException e) {
-            e.printStackTrace();
+    public ProductoService(ProductoDAO dao) {
+        if (dao == null) {
+            throw new IllegalArgumentException("DAO no puede ser null");
         }
+        this.dao = dao;
     }
 
-    public List<Producto> obtenerProductos() {
-        try {
-            return productoDAO.listar();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
+    public int registrar(Producto p) {
+        validarProducto(p);
+        return dao.insert(p);
+    }
+
+    public void vender(String codigo, int cantidad) {
+        if (codigo == null || codigo.isBlank()) {
+            throw new IllegalArgumentException("Codigo de producto requerido");
+        }
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("Cantidad debe ser positiva: " + cantidad);
+        }
+
+        Producto p = dao.findByCodigo(codigo);
+        if (p == null) {
+            throw new ProductoNoEncontradoException(codigo);
+        }
+
+        if (p.getStock() < cantidad) {
+            throw new StockInsuficienteException(codigo, p.getStock(), cantidad);
+        }
+
+        dao.updateStock(codigo, -cantidad);
+    }
+
+    private void validarProducto(Producto p) {
+        if (p == null) {
+            throw new IllegalArgumentException("Producto no puede ser null");
+        }
+        if (p.getPrecio() < 0) {
+            throw new PrecioInvalidoException(p.getPrecio());
+        }
+        if (p.getStock() < 0) {
+            throw new IllegalArgumentException("Stock negativo");
         }
     }
 }

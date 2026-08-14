@@ -1,0 +1,9 @@
+utng\gtid\rjqc\ProductoNoEncontradoException.class
+utng\gtid\rjqc\ProductoService.class
+utng\gtid\rjqc\ProductoDAO.class
+utng\gtid\rjqc\Producto.class
+utng\gtid\rjqc\Main.class
+utng\gtid\rjqc\PrecioInvalidoException.class
+utng\gtid\rjqc\StockInsuficienteException.class
+utng\gtid\rjqc\ConexionDB.class
+utng\gtid\rjqc\ProductoDAOImpl.class
